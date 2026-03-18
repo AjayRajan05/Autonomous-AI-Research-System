@@ -26,4 +26,4 @@ networkx
 python-slugify
 pytest
 ollama
-rapidfuzz
+rapidfuzz&#10;markdown
