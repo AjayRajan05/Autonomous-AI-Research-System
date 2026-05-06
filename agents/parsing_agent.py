@@ -23,14 +23,16 @@ class ParsingAgent:
 
                 p.sections = sections
 
-                papers["references"] = extract_references(papers["content"])
+                # Extract references from the full content
+                full_content = " ".join(sections.values())
+                p.references = self.extract_references(full_content)
 
             except Exception as e:
                 logger.warning(e)
 
         return papers
     
-    def extract_references(text):
+    def extract_references(self, text):
 
         pattern = r"\[\d+\]\s(.+)"
 

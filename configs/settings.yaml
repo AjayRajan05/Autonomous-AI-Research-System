@@ -3,7 +3,7 @@
 # Local LLM configuration (Ollama)
 llm:
   provider: "ollama"
-  model: "tinyllama"
+  model: "llama3.2"
   base_url: "http://localhost:11434/api/generate"
   temperature: 0.2
   max_tokens: 2048
@@ -11,7 +11,7 @@ llm:
 # Paper retrieval limits
 retrieval:
   max_papers_per_query: 20
-  timeout_seconds: 30
+  timeout_seconds: 120
 
 # Paths
 paths:

@@ -6,6 +6,7 @@ from agents.synthesis_agent import SynthesisAgent
 from agents.insight_agent import InsightAgent
 from agents.report_agent import ReportAgent
 from agents.exploration_agent import ExplorationAgent
+from agents.enhanced_report_agent import EnhancedReportAgent
 import logging
 
 logger = logging.getLogger(__name__)
@@ -56,12 +57,26 @@ class LiteraturePipeline(BasePipeline):
             logger.info("Generating research insights")
             insights = insight.run(synthesis_results)
             
-            # Step 7: Generate report
-            logger.info("Generating final report")
-            report_result = report.run(plan, papers, synthesis_results, insights)
+            # Step 7: Generate enhanced report
+            logger.info("Generating enhanced AI research platform report")
+            enhanced_report = EnhancedReportAgent()
+            report_result = enhanced_report.generate_comprehensive_report(
+                query=getattr(plan, 'original_query', 'research'),
+                papers=parsed_papers,
+                knowledge_nodes=knowledge_nodes,
+                analysis_results=synthesis_results
+            )
             
-            logger.info("Literature pipeline completed successfully")
-            return report_result
+            # Also generate traditional report for compatibility
+            traditional_report = report.run(plan, papers, synthesis_results, insights)
+            
+            logger.info("Enhanced literature pipeline completed successfully")
+            return {
+                'enhanced_report': report_result,
+                'traditional_report': traditional_report,
+                'visualizations': report_result.get('visualizations', []),
+                'export_data': report_result.get('export_data', {})
+            }
             
         except Exception as e:
             logger.error(f"Error in LiteraturePipeline: {str(e)}")

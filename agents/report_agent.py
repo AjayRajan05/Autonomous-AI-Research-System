@@ -1,4 +1,4 @@
-import markdown2
+import markdown
 from pathlib import Path
 from datetime import datetime
 from slugify import slugify

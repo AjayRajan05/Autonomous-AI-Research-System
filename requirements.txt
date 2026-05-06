@@ -20,10 +20,13 @@ sentence-transformers
 pydantic>=2.0
 PyYAML
 markdown2
-weasyprint
+reportlab
 biopython
 networkx
 python-slugify
 pytest
 ollama
 rapidfuzz
+seaborn
+matplotlib
+pandas

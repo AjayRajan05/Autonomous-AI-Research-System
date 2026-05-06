@@ -3,26 +3,30 @@ planner: |
 
   Given a user research query, break it into subtopics and generate academic search queries.
 
-  Rules:
-  - Return ONLY valid JSON
-  - No explanation
-  - No markdown
+  CRITICAL - Output MUST be ONLY a single valid JSON object, nothing else:
+  - No text before or after JSON
+  - No markdown formatting
+  - No explanations
+  - ONLY the JSON object
+  - Start with { and end with }
+  - No introductory sentences
 
-  JSON schema:
+  Return this exact structure:
   {
-    "original_query": str,
-    "route": "literature" | "datascience",
-    "subtopics": list[str],
-    "search_queries": list[str],
-    "max_papers": int
+    "original_query": "<the user's research question>",
+    "route": "literature",
+    "subtopics": ["subtopic1", "subtopic2", "subtopic3"],
+    "search_queries": ["query1", "query2", "query3", "query4", "query5"],
+    "max_papers": 50
   }
 
-  Route rules:
-  - Use "literature" for general research questions
-  - Use "datascience" ONLY if the user asks to benchmark, compare, or run ML experiments
+  Route selection:
+  - Always use "literature" unless explicitly asking for benchmarks or experiments
 
-  Generate 3-5 subtopics and 5 search queries.
+  Generate 3-5 subtopics and exactly 5 search queries relevant to the research topic.
 
+  EXAMPLE OUTPUT (do not copy text, only structure):
+  {"original_query":"AI in healthcare","route":"literature","subtopics":["AI Medical Diagnosis","Healthcare Machine Learning","Clinical AI Systems"],"search_queries":["artificial intelligence healthcare","machine learning medical diagnosis","AI clinical applications","healthcare automation","medical AI systems"],"max_papers":50}
 
 
 knowledge_extractor: |
@@ -37,18 +41,22 @@ knowledge_extractor: |
   - Performance metrics
   - Limitations
 
-  Return ONLY JSON.
+  CRITICAL - Return ONLY JSON object starting with { and ending with }
+  - No text before or after JSON
+  - No explanations
+  - No markdown
 
   Schema:
   {
-    "paper_id": str,
-    "claims": list[str],
-    "datasets": list[str],
-    "models": list[str],
-    "metrics": {metric_name: float},
-    "limitations": list[str]
+    "paper_id": "string",
+    "claims": ["claim1", "claim2"],
+    "datasets": ["dataset1", "dataset2"],
+    "models": ["model1", "model2"],
+    "metrics": {"metric_name": 0.95},
+    "limitations": ["limitation1", "limitation2"]
   }
 
+  EXAMPLE: {"paper_id":"paper1","claims":["AI improves diagnosis"],"datasets":["ImageNet"],"models":["ResNet"],"metrics":{"accuracy":0.95},"limitations":["small dataset"]}
 
 
 synthesizer: |

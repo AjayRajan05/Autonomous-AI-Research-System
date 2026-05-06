@@ -1,5 +1,5 @@
 import logging
-from tools.arxiv_search import search_arxiv
+from tools.arxiv_search import search
 
 logger = logging.getLogger(__name__)
 
@@ -34,8 +34,10 @@ class ExplorationAgent:
                         
                         explored_titles.add(title)
                         
-                        # Search for related papers using title as query
-                        related_papers = search_arxiv(title)
+                        # Extract key terms from title for more focused search
+                        key_terms = self._extract_key_terms(title)
+                        search_query = " ".join(key_terms) if key_terms else title
+                        related_papers = search(search_query)
                         
                         for related_paper in related_papers:
                             related_title = getattr(related_paper, 'title', getattr(related_paper, 'title', 'unknown'))
@@ -83,3 +85,31 @@ class ExplorationAgent:
         except Exception as e:
             logger.error(f"Error in exploration deduplication: {str(e)}")
             return papers[:50]  # Fallback limitation
+    
+    def _extract_key_terms(self, title):
+        """Extract key terms from paper title for better search relevance"""
+        try:
+            # Simple keyword extraction - remove common words and keep technical terms
+            import re
+            
+            # Convert to lowercase and split
+            words = re.findall(r'\b[a-zA-Z]{3,}\b', title.lower())
+            
+            # Filter out common stop words
+            stop_words = {
+                'the', 'and', 'for', 'with', 'are', 'was', 'were', 'been', 'have', 'has', 
+                'had', 'this', 'that', 'these', 'those', 'from', 'they', 'them', 
+                'their', 'what', 'when', 'where', 'why', 'how', 'who', 'which',
+                'will', 'would', 'could', 'should', 'may', 'might', 'can', 'shall',
+                'paper', 'study', 'analysis', 'approach', 'method', 'system', 'model'
+            }
+            
+            # Keep meaningful technical terms
+            key_terms = [word for word in words if word not in stop_words and len(word) > 3]
+            
+            # Return first few key terms to maintain focus
+            return key_terms[:3]
+            
+        except Exception as e:
+            logger.warning(f"Error extracting key terms: {e}")
+            return []

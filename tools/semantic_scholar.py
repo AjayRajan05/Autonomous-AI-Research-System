@@ -7,6 +7,7 @@ and converts them into Paper schema objects.
 
 import logging
 import requests
+import time
 from typing import List
 
 from schemas.paper import Paper
@@ -15,6 +16,8 @@ from schemas.paper import Paper
 logger = logging.getLogger(__name__)
 
 BASE_URL = "https://api.semanticscholar.org/graph/v1/paper/search"
+MAX_RETRIES = 3
+RETRY_DELAY = 1  # seconds
 
 
 def search(query: str, limit: int = 10) -> List[Paper]:
@@ -39,38 +42,46 @@ def search(query: str, limit: int = 10) -> List[Paper]:
 
     papers: List[Paper] = []
 
-    try:
-        response = requests.get(BASE_URL, params=params, timeout=30)
-        response.raise_for_status()
+    for attempt in range(MAX_RETRIES):
+        try:
+            response = requests.get(BASE_URL, params=params, timeout=30)
+            response.raise_for_status()
 
-        data = response.json()
+            data = response.json()
 
-        for item in data.get("data", []):
+            for item in data.get("data", []):
 
-            authors = []
-            for a in item.get("authors", []):
-                if "name" in a:
-                    authors.append(a["name"])
+                authors = []
+                for a in item.get("authors", []):
+                    if "name" in a:
+                        authors.append(a["name"])
 
-            pdf_url = None
-            if item.get("openAccessPdf"):
-                pdf_url = item["openAccessPdf"].get("url")
+                pdf_url = None
+                if item.get("openAccessPdf"):
+                    pdf_url = item["openAccessPdf"].get("url")
 
-            paper = Paper(
-                id=item.get("paperId"),
-                title=item.get("title", ""),
-                authors=authors,
-                year=item.get("year") or 0,
-                abstract=item.get("abstract") or "",
-                url=item.get("url") or "",
-                pdf_url=pdf_url,
-                source="semantic_scholar"
-            )
+                paper = Paper(
+                    id=item.get("paperId"),
+                    title=item.get("title", ""),
+                    authors=authors,
+                    year=item.get("year") or 0,
+                    abstract=item.get("abstract") or "",
+                    url=item.get("url") or "",
+                    pdf_url=pdf_url,
+                    source="semantic_scholar"
+                )
 
-            papers.append(paper)
+                papers.append(paper)
+            
+            break  # Success, exit retry loop
 
-    except Exception as e:
-        logger.error(f"Semantic Scholar search failed: {e}")
+        except Exception as e:
+            if "429" in str(e) and attempt < MAX_RETRIES - 1:
+                logger.warning(f"Rate limited, retrying in {RETRY_DELAY * (attempt + 1)}s...")
+                time.sleep(RETRY_DELAY * (attempt + 1))
+            else:
+                logger.error(f"Semantic Scholar search failed: {e}")
+                break
 
     logger.info(f"Semantic Scholar returned {len(papers)} papers")
 

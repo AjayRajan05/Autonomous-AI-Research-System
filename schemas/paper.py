@@ -29,6 +29,7 @@ class Paper(BaseModel):
 
     sections: Optional[Dict[str, str]] = None
     embedding: Optional[List[float]] = None
+    references: Optional[List[str]] = None
 
 
 if __name__ == "__main__":
